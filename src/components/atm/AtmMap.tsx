@@ -3,7 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import type { FeatureCollection, Point } from "geojson";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { BANKS, type Atm } from "@/lib/atm/types";
+import { BANKS, DEFAULT_VIEW, CZECH_MAP_BOUNDS, type Atm } from "@/lib/atm/types";
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -56,11 +56,17 @@ export default function AtmMap({ atms, origin, focus, selectedId, onSelect }: Pr
     const m = new maplibregl.Map({
       container: el.current,
       style: "https://tiles.openfreemap.org/styles/positron",
-      center: [15.4, 49.8],
-      zoom: 6.4,
+      center: [DEFAULT_VIEW.lon, DEFAULT_VIEW.lat],
+      zoom: DEFAULT_VIEW.zoom,
+      minZoom: 5.5,
+      maxBounds: CZECH_MAP_BOUNDS,
       attributionControl: { compact: true },
     });
     map.current = m;
+    // MapLibre CSS sets .maplibregl-map { position: relative }, which overrides
+    // Tailwind `absolute` on the same node. Size comes from the wrapper; keep GL in sync.
+    const ro = new ResizeObserver(() => m.resize());
+    ro.observe(el.current);
     m.on("load", () => {
       m.addSource("atms", { type: "geojson", data: toGeo(atmsRef.current), cluster: true, clusterRadius: 48, clusterMaxZoom: 14 });
       m.addLayer({
@@ -118,6 +124,11 @@ export default function AtmMap({ atms, origin, focus, selectedId, onSelect }: Pr
       ready.current = true;
     });
     return () => {
+      ro.disconnect();
+      if (originMarker.current) {
+        originMarker.current.remove();
+        originMarker.current = null;
+      }
       m.remove();
       map.current = null;
       ready.current = false;
@@ -148,7 +159,10 @@ export default function AtmMap({ atms, origin, focus, selectedId, onSelect }: Pr
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    originMarker.current?.remove();
+    if (originMarker.current) {
+      originMarker.current.remove();
+      originMarker.current = null;
+    }
     if (origin) {
       const dot = document.createElement("div");
       dot.className = "origin-dot";
@@ -156,5 +170,9 @@ export default function AtmMap({ atms, origin, focus, selectedId, onSelect }: Pr
     }
   }, [origin]);
 
-  return <div ref={el} className="absolute inset-0" aria-label="Mapa bankomatů" />;
+  return (
+    <div className="absolute inset-0">
+      <div ref={el} className="size-full" aria-label="Mapa bankomatů" />
+    </div>
+  );
 }

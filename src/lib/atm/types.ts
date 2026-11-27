@@ -53,3 +53,20 @@ export const BANKS: { id: BankId; label: string; color: string }[] = [
 ];
 
 export const bankLabel = (id: BankId) => BANKS.find((b) => b.id === id)?.label ?? "Ostatní";
+
+/** Default map view centered on the Czech Republic */
+export const DEFAULT_VIEW = {
+  lat: 49.8,
+  lon: 15.4,
+  zoom: 6.4,
+} as const;
+
+/**
+ * Geographic bounding box [SW, NE] (lon, lat) restricting excessive map movement
+ * outside the Czech Republic while maintaining normal zoom and navigation near borders.
+ */
+export const CZECH_MAP_BOUNDS: [[number, number], [number, number]] = [
+  [5.0, 43.0],
+  [26.0, 56.5],
+];
+

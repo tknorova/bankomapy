@@ -3,7 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { LocateFixed, Search, SlidersHorizontal, Loader2, X, AlertCircle } from "lucide-react";
 import { loadAtms, geocode, type Place } from "@/lib/atm/client";
 import { applyFilters, countActive, dataSupport, EMPTY_FILTERS, type Filters } from "@/lib/atm/filters";
-import type { AtmDataset } from "@/lib/atm/types";
+import { DEFAULT_VIEW, type AtmDataset } from "@/lib/atm/types";
 import { FilterSheet } from "./FilterSheet";
 import { AtmCard } from "./AtmCard";
 import type { Focus } from "./AtmMap";
@@ -46,6 +46,15 @@ export function AtmApp() {
     setFocus({ ...p, zoom, key: Date.now() });
   };
 
+  const handleResetSearch = () => {
+    setQ("");
+    setResults(null);
+    setOrigin(null);
+    setSelectedId(null);
+    setFilters((prev) => (prev.maxDistanceKm != null ? { ...prev, maxDistanceKm: null } : prev));
+    setFocus({ ...DEFAULT_VIEW, key: Date.now() });
+  };
+
   const locate = () => {
     if (!("geolocation" in navigator)) return setToast("Váš prohlížeč nepodporuje zjištění polohy.");
     setLocating(true);
@@ -62,7 +71,7 @@ export function AtmApp() {
     setSearching(true);
     try {
       const r = await geocode(q.trim());
-      if (r.length === 1 && r[0]) { goTo(r[0]); setResults(null); }
+      if (r.length === 1 && r[0]) { goTo(r[0]); setQ(r[0].name); setResults(null); }
       else setResults(r);
     } catch (err) {
       setToast((err as Error).message);
@@ -85,7 +94,7 @@ export function AtmApp() {
           <form onSubmit={search} className="searchbar">
             <span className="brand-mark" aria-hidden>₭</span>
             <input value={q} onChange={(e) => { setQ(e.target.value); setResults(null); }} placeholder="Město, ulice, adresa nebo místo" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" aria-label="Hledat místo" enterKeyHint="search" />
-            {q && <button type="button" className="icon-btn" aria-label="Vymazat" onClick={() => { setQ(""); setResults(null); }}><X className="size-4" /></button>}
+            {(q || origin) && <button type="button" className="icon-btn" aria-label="Vymazat" onClick={handleResetSearch}><X className="size-4" /></button>}
             <button type="submit" className="btn-primary h-10 px-4" aria-label="Hledat">
               {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
               <span className="hidden sm:inline">Hledat</span>
@@ -96,7 +105,7 @@ export function AtmApp() {
               {results.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">Nic jsme nenašli. Zkuste jiný výraz.</li>}
               {results.map((r) => (
                 <li key={r.lat + "," + r.lon}>
-                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => { goTo(r); setResults(null); }}>{r.name}</button>
+                  <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => { goTo(r); setQ(r.name); setResults(null); }}>{r.name}</button>
                 </li>
               ))}
             </ul>

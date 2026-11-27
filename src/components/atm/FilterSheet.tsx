@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { BANKS, type BankId } from "@/lib/atm/types";
-import { EMPTY_FILTERS, type Filters, type dataSupport } from "@/lib/atm/filters";
+import { EMPTY_FILTERS, RADIUS_OPTIONS, type Filters, type dataSupport } from "@/lib/atm/filters";
 
 interface Props {
   open: boolean;
@@ -74,16 +74,22 @@ export function FilterSheet({ open, initial, support, hasOrigin, onApply, onClos
           </section>
           <section className="py-3 border-t">
             <div className="flex items-center justify-between">
-              <h3 className="section-title mb-0">Maximální vzdálenost</h3>
+              <h3 className="section-title mb-0">Okruh od vybraného místa</h3>
               <span className="text-sm font-semibold">{f.maxDistanceKm == null ? "Bez omezení" : `${f.maxDistanceKm} km`}</span>
             </div>
             {hasOrigin ? (
-              <>
-                <input type="range" min={0.5} max={50} step={0.5} className="range mt-3 w-full"
-                  value={f.maxDistanceKm ?? 50}
-                  onChange={(e) => { const v = +e.target.value; setF({ ...f, maxDistanceKm: v >= 50 ? null : v }); }} />
-                <div className="flex justify-between text-xs text-muted-foreground"><span>0,5 km</span><span>bez omezení</span></div>
-              </>
+              <div className="mt-3 flex flex-wrap gap-2" aria-label="Nastavení okruhu">
+                {RADIUS_OPTIONS.map((km) => (
+                  <button key={km} type="button" className="chip" data-active={f.maxDistanceKm === km}
+                    aria-pressed={f.maxDistanceKm === km} onClick={() => setF({ ...f, maxDistanceKm: km })}>
+                    {km} km
+                  </button>
+                ))}
+                <button type="button" className="chip" data-active={f.maxDistanceKm == null}
+                  aria-pressed={f.maxDistanceKm == null} onClick={() => setF({ ...f, maxDistanceKm: null })}>
+                  Bez omezení
+                </button>
+              </div>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">Nejprve vyhledejte místo nebo použijte svou polohu.</p>
             )}

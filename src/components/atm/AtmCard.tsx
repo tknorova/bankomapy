@@ -14,10 +14,18 @@ function Status({ v, label }: { v: Tri; label: string }) {
   );
 }
 
-export function AtmCard({ atm, origin, onClose }: { atm: Atm; origin: { lat: number; lon: number } | null; onClose: () => void }) {
+function formatSourceDate(value: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" }).format(date);
+}
+
+export function AtmCard({ atm, origin, fetchedAt, onClose }: { atm: Atm; origin: { lat: number; lon: number } | null; fetchedAt: string | null; onClose: () => void }) {
   const open = isOpenNow(atm.openingHours);
   const nav = `https://www.google.com/maps/dir/?api=1&destination=${atm.lat},${atm.lon}`;
   const mapy = `https://mapy.com/fnc/v1/route?end=${atm.lon},${atm.lat}`;
+  const sourceDate = formatSourceDate(atm.updatedAt ?? fetchedAt);
   return (
     <div className="card-float animate-in slide-in-from-bottom-4 fade-in">
       <div className="flex items-start justify-between gap-3">
@@ -35,8 +43,9 @@ export function AtmCard({ atm, origin, onClose }: { atm: Atm; origin: { lat: num
           : <span className="pill pill-unknown">Otevírací doba neznámá</span>}
       </div>
       <ul className="mt-3 divide-y">
-        <Status v={atm.cashOut === "unknown" ? "unknown" : atm.cashOut} label="Výběr hotovosti" />
+        <Status v={atm.cashOut} label="Výběr hotovosti" />
         <Status v={atm.cashIn} label="Vklad hotovosti" />
+        <Status v={atm.coinsIn} label="Vklad mincí" />
         <Status v={atm.contactless} label="Bezkontaktní" />
         <Status v={atm.wheelchair} label="Bezbariérový" />
       </ul>
@@ -44,9 +53,13 @@ export function AtmCard({ atm, origin, onClose }: { atm: Atm; origin: { lat: num
         <a href={nav} target="_blank" rel="noreferrer" className="btn-primary flex-1"><Navigation className="size-4" />Navigovat</a>
         <a href={mapy} target="_blank" rel="noreferrer" className="btn-ghost">Mapy.com</a>
       </div>
-      <a href={atm.sourceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline">
-        Zdroj: OpenStreetMap · opravit údaje <ExternalLink className="size-3" />
-      </a>
+      <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+        <a href={atm.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
+          Zdroj: OpenStreetMap <ExternalLink className="size-3" />
+        </a>
+        {sourceDate && <span>· aktualizace {sourceDate}</span>}
+        <span>· <a href={atm.sourceUrl} target="_blank" rel="noreferrer" className="hover:underline">opravit údaje</a></span>
+      </div>
     </div>
   );
 }

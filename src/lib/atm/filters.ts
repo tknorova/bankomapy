@@ -1,5 +1,5 @@
 import OpeningHours from "opening_hours";
-import type { Atm, BankId } from "./types";
+import { bankLabel, type Atm, type BankId } from "./types";
 import { distanceKm } from "./client";
 
 export interface Filters {
@@ -25,6 +25,9 @@ export const EMPTY_FILTERS: Filters = {
   wheelchair: false,
   maxDistanceKm: null,
 };
+
+export const DEFAULT_SEARCH_RADIUS_KM = 10;
+export const RADIUS_OPTIONS = [1, 3, 5, 10, 20, 50] as const;
 
 export const is247 = (oh: string | null) => !!oh && /^\s*24\/7\s*$/.test(oh);
 
@@ -71,6 +74,23 @@ export function applyFilters(atms: Atm[], f: Filters, origin: { lat: number; lon
     if (f.openNow && isOpenNow(a.openingHours, now) !== true) return false;
     if (f.maxDistanceKm != null && origin && distanceKm(origin, a) > f.maxDistanceKm) return false;
     return true;
+  });
+}
+
+export type AtmSort = "distance" | "bank";
+
+/** Returns a new array; distance sorting is available only for a known origin. */
+export function sortAtms(atms: Atm[], origin: { lat: number; lon: number } | null, sort: AtmSort) {
+  return [...atms].sort((a, b) => {
+    if (sort === "distance" && origin) {
+      const difference = distanceKm(origin, a) - distanceKm(origin, b);
+      if (Math.abs(difference) > 0.000001) return difference;
+    }
+    return (
+      bankLabel(a.bank).localeCompare(bankLabel(b.bank), "cs") ||
+      (a.operatorName ?? "").localeCompare(b.operatorName ?? "", "cs") ||
+      (a.address ?? "").localeCompare(b.address ?? "", "cs")
+    );
   });
 }
 

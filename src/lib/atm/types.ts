@@ -30,6 +30,8 @@ export interface Atm {
   openingHours: string | null;
   source: "osm";
   sourceUrl: string;
+  /** Last source-record update; null when the source does not provide it. */
+  updatedAt: string | null;
 }
 
 export interface AtmDataset {

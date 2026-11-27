@@ -106,11 +106,11 @@ export default function AtmMap({ atms, origin, focus, selectedId, onSelect }: Pr
         const f = e.features?.[0];
         if (!f) return;
         const src = m.getSource("atms") as maplibregl.GeoJSONSource;
-        const z = await src.getClusterExpansionZoom(f.properties.cluster_id);
+        const z = await src.getClusterExpansionZoom(f.properties["cluster_id"]);
         m.easeTo({ center: (f.geometry as Point).coordinates as [number, number], zoom: z });
       });
       m.on("click", "atm", (e: maplibregl.MapLayerMouseEvent) => {
-        const id = e.features?.[0]?.properties?.id as string | undefined;
+        const id = e.features?.[0]?.properties?.["id"] as string | undefined;
         if (id) onSelectRef.current(id);
       });
       m.on("click", (e: maplibregl.MapMouseEvent) => {

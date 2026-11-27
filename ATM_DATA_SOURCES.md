@@ -56,14 +56,20 @@ Tento dokument shrnuje výsledky technického a právního průzkumu oficiální
 4. **Přístup k reálným produkčním datům:**
    - **Potvrzený fakt:** Ano, jde o oficiální aktuální provozní data ČSOB.
 5. **Právní podmínky, zobrazení a cachování:**
-   - **Potvrzený fakt:** Data jsou veřejně vystavena pro klienty a veřejnost. Nejedná se o osobní údaje ani data podléhající bankovnímu tajemství. Cachování na serveru aplikace a zobrazení v mapě je legální a bezpečné, s podmínkou korektního uvedení zdroje dat.
+   - **Původní předpoklad nebyl potvrzen.** Samotná veřejná dostupnost není výslovným povolením dalšího použití v cizí aplikaci. Veřejná stránka „Cookies a podmínky používání“ obsahuje především pravidla cookies, nikoli licenci pro kopírování či redistribuci dat.
+   - **Rozhodnutí pro Bankomapy:** Bez souhlasu ČSOB se CSV data neimportují, necachují ani se s OSM neslučují.
 6. **Cena:**
-   - **Potvrzený fakt:** Zdarma.
+   - **Potvrzený fakt:** Stažení stránky a exportu nevyžaduje registraci ani platbu.
 7. **Dokumentace a oficiální zdroje:**
    - [ČSOB – Vkladové bankomaty (odkaz Export do CSV)](https://www.csob.cz/portal/kontakty/pobocky-a-bankomaty/vkladove-bankomaty)
    - [ČSOB – Mincomaty (odkaz Export do CSV)](https://www.csob.cz/portal/kontakty/pobocky-a-bankomaty/mincomaty)
    - [ČSOB – Pobočky a bankomaty (přehled)](https://www.csob.cz/pobocky-a-bankomaty)
    - [ČSOB Portál pro vývojáře](https://developer.csob.cz/)
+
+**Doplňující ověření 27. 11. 2026:**
+- Stránka vkladových bankomatů je dostupná a obsahuje 376 řádků ve veřejné tabulce a ovládání „Export do CSV“. Automatizované stažení exportu se v testovacím prohlížeči nepodařilo dokončit kvůli vrstvě souhlasu s cookies, proto nebyl ověřen formát samotného staženého CSV.
+- Původní adresa mincomatů vrací 404 a aktuální přehled ČSOB na mincomaty neodkazuje. Nebyla použita žádná náhradní ani vymyšlená data.
+- Uživatel Bankomap potvrdil, že zatím nemá souhlas s dalším použitím CSV ČSOB. Import vkladomatů ani mincomatů proto není implementován do běhové datové sady.
 
 ---
 

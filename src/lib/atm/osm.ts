@@ -7,7 +7,7 @@ const OVERPASS_URLS = [
   "https://overpass.kumi.systems/api/interpreter",
 ];
 
-const QUERY = `[out:json][timeout:90];area["ISO3166-1"="CZ"][admin_level=2]->.a;node["amenity"="atm"](area.a);out body;`;
+const QUERY = `[out:json][timeout:90];area["ISO3166-1"="CZ"][admin_level=2]->.a;node["amenity"="atm"](area.a);out meta;`;
 
 const BANK_PATTERNS: [BankId, RegExp][] = [
   ["csob", /čsob|československá obchodní/i],
@@ -45,7 +45,7 @@ function address(t: Record<string, string>): string | null {
   return null;
 }
 
-export function normalizeOsm(el: { id: number; lat: number; lon: number; tags?: Record<string, string> }): Atm {
+export function normalizeOsm(el: { id: number; lat: number; lon: number; timestamp?: string; tags?: Record<string, string> }): Atm {
   const t = el.tags ?? {};
   const operatorName = t["operator"] || t["brand"] || t["name"] || t["network"] || null;
   const cashOut = tri(t["cash_out"] ?? t["cash_withdrawal"]);
@@ -64,6 +64,7 @@ export function normalizeOsm(el: { id: number; lat: number; lon: number; tags?: 
     openingHours: t["opening_hours"] || null,
     source: "osm",
     sourceUrl: `https://www.openstreetmap.org/node/${el.id}`,
+    updatedAt: el.timestamp ?? null,
   };
 }
 
